@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ua.edu.krnu.javatech.dto.ServiceEndpointRequest;
 import ua.edu.krnu.javatech.model.EndpointStatus;
 import ua.edu.krnu.javatech.model.ServiceEndpoint;
+import ua.edu.krnu.javatech.repository.HealthCheckRepository;
 import ua.edu.krnu.javatech.repository.ServiceEndpointRepository;
 
 import java.util.List;
@@ -15,9 +16,12 @@ import java.util.Optional;
 public class ServiceEndpointService {
 
     private final ServiceEndpointRepository repository;
+    private final HealthCheckRepository healthCheckRepository;
 
-    public ServiceEndpointService(ServiceEndpointRepository repository) {
+    public ServiceEndpointService(ServiceEndpointRepository repository,
+                                  HealthCheckRepository healthCheckRepository) {
         this.repository = repository;
+        this.healthCheckRepository = healthCheckRepository;
     }
 
     public List<ServiceEndpoint> findAll(EndpointStatus status) {
@@ -68,6 +72,7 @@ public class ServiceEndpointService {
         if (!repository.existsById(id)) {
             return false;
         }
+        healthCheckRepository.deleteByEndpoint_Id(id);
         repository.deleteById(id);
         return true;
     }
