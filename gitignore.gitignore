@@ -1,0 +1,17 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Maven
+target/
+
+# Java
+*.class
+
+# Logs and local secrets
+*.log
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
