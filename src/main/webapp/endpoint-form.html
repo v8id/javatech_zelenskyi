@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Service Endpoint</title>
+</head>
+<body>
+<h1>Add Service Endpoint</h1>
+<form action="/endpoints" method="post">
+    <p><label>Service Name:
+        <input type="text" name="name" placeholder="auth-api" required>
+    </label></p>
+    <p><label>URL:
+        <input type="text" name="url" placeholder="https://api.example.com/health" required>
+    </label></p>
+    <p><label>HTTP Method:
+        <select name="httpMethod">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="HEAD">HEAD</option>
+        </select>
+    </label></p>
+    <p><label>Expected Status Code:
+        <input type="number" name="expectedStatusCode" value="200" required>
+    </label></p>
+    <p><label>Timeout (ms):
+        <input type="number" name="timeoutMs" value="1500" required>
+    </label></p>
+    <p><label>Host Name:
+        <input type="text" name="hostName" placeholder="node-01.krnu.local" required>
+    </label></p>
+    <p><label>Status:
+        <select name="status">
+            <option value="ONLINE">ONLINE</option>
+            <option value="OFFLINE">OFFLINE</option>
+            <option value="DEGRADED">DEGRADED</option>
+            <option value="MAINTENANCE">MAINTENANCE</option>
+        </select>
+    </label></p>
+    <button type="submit">Add endpoint</button>
+</form>
+<p><a href="/endpoints">Back to endpoints list</a></p>
+</body>
+</html>
