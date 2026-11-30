@@ -1,19 +1,82 @@
 package ua.edu.krnu.javatech.model;
 
-public class ServiceEndpoint {
-    private final Long id;
-    private final String name;
-    private final String url;
-    private final String httpMethod;
-    private final int expectedStatusCode;
-    private final int timeoutMs;
-    private final EndpointStatus status;
-    private final String hostName;
+import jakarta.persistence.*;
 
-    public ServiceEndpoint(Long id, String name, String url, String httpMethod,
-                           int expectedStatusCode, int timeoutMs,
-                           EndpointStatus status, String hostName) {
+@Entity
+@Table(name = "service_endpoints")
+public class ServiceEndpoint {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(nullable = false, length = 255)
+    private String url;
+
+    @Column(nullable = false, length = 15)
+    private String httpMethod;
+
+    @Column(nullable = false)
+    private int expectedStatusCode;
+
+    @Column(nullable = false)
+    private int timeoutMs;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private EndpointStatus status;
+
+    @Column(nullable = false, length = 120)
+    private String hostName;
+
+    protected ServiceEndpoint() {
+        // Required by JPA
+    }
+
+    public ServiceEndpoint(
+            String name,
+            String url,
+            String httpMethod,
+            int expectedStatusCode,
+            int timeoutMs,
+            EndpointStatus status,
+            String hostName
+    ) {
+        this.name = name;
+        this.url = url;
+        this.httpMethod = httpMethod;
+        this.expectedStatusCode = expectedStatusCode;
+        this.timeoutMs = timeoutMs;
+        this.status = status;
+        this.hostName = hostName;
+    }
+
+    public ServiceEndpoint(
+            Long id,
+            String name,
+            String url,
+            String httpMethod,
+            int expectedStatusCode,
+            int timeoutMs,
+            EndpointStatus status,
+            String hostName
+    ) {
+        this(name, url, httpMethod, expectedStatusCode, timeoutMs, status, hostName);
         this.id = id;
+    }
+
+    public void update(
+            String name,
+            String url,
+            String httpMethod,
+            int expectedStatusCode,
+            int timeoutMs,
+            EndpointStatus status,
+            String hostName
+    ) {
         this.name = name;
         this.url = url;
         this.httpMethod = httpMethod;

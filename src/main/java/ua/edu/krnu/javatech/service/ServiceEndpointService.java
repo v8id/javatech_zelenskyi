@@ -1,6 +1,7 @@
 package ua.edu.krnu.javatech.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ua.edu.krnu.javatech.dto.ServiceEndpointRequest;
 import ua.edu.krnu.javatech.model.EndpointStatus;
 import ua.edu.krnu.javatech.model.ServiceEndpoint;
@@ -8,32 +9,32 @@ import ua.edu.krnu.javatech.repository.ServiceEndpointRepository;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
+@Transactional(readOnly = true)
 public class ServiceEndpointService {
 
     private final ServiceEndpointRepository repository;
-    private final AtomicLong idSequence = new AtomicLong(100);
 
     public ServiceEndpointService(ServiceEndpointRepository repository) {
         this.repository = repository;
     }
 
     public List<ServiceEndpoint> findAll(EndpointStatus status) {
-        return status == null
-                ? repository.findAll()
-                : repository.findByStatus(status);
+        if (status == null) {
+            return repository.findAll();
+        }
+        return repository.findByStatusOrderByIdAsc(status);
     }
 
     public Optional<ServiceEndpoint> findById(Long id) {
         return repository.findById(id);
     }
 
+    @Transactional
     public ServiceEndpoint create(ServiceEndpointRequest request) {
         validate(request);
         ServiceEndpoint endpoint = new ServiceEndpoint(
-                idSequence.incrementAndGet(),
                 request.name().trim(),
                 request.url().trim(),
                 request.httpMethod().trim().toUpperCase(),
@@ -45,26 +46,30 @@ public class ServiceEndpointService {
         return repository.save(endpoint);
     }
 
+    @Transactional
     public Optional<ServiceEndpoint> update(Long id, ServiceEndpointRequest request) {
         validate(request);
-        if (!repository.existsById(id)) {
-            return Optional.empty();
-        }
-        ServiceEndpoint updated = new ServiceEndpoint(
-                id,
-                request.name().trim(),
-                request.url().trim(),
-                request.httpMethod().trim().toUpperCase(),
-                request.expectedStatusCode(),
-                request.timeoutMs(),
-                request.status(),
-                request.hostName().trim()
-        );
-        return Optional.of(repository.save(updated));
+        return repository.findById(id).map(endpoint -> {
+            endpoint.update(
+                    request.name().trim(),
+                    request.url().trim(),
+                    request.httpMethod().trim().toUpperCase(),
+                    request.expectedStatusCode(),
+                    request.timeoutMs(),
+                    request.status(),
+                    request.hostName().trim()
+            );
+            return repository.save(endpoint);
+        });
     }
 
+    @Transactional
     public boolean delete(Long id) {
-        return repository.deleteById(id);
+        if (!repository.existsById(id)) {
+            return false;
+        }
+        repository.deleteById(id);
+        return true;
     }
 
     private static void validate(ServiceEndpointRequest request) {
